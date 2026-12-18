@@ -1,0 +1,39 @@
+[project]
+name = "fieldserve-ingestion"
+version = "0.1.0"
+description = "Batch ingestion pipeline for the fieldserve knowledge base"
+requires-python = ">=3.11"
+# same versions as the backend where the backend has the package
+dependencies = [
+    "pdfplumber==0.11.11",
+    "psycopg[binary]==3.3.9",
+    "openai==3.60.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+    "pgserver==0.1.4; python_version < '3.13'",  # local PostgreSQL with pgvector, no Docker
+]
+
+[project.scripts]
+fieldserve-ingest = "ingest.cli:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["ingest*"]  # only the code: never the data folders that may sit next to it
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["fieldserve_synthetic_data_final", "Synthetic_Field_Service_Documents"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
